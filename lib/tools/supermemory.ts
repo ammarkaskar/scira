@@ -33,7 +33,7 @@ export type SearchMemoryTool = Tool<
   },
   | {
       success: boolean;
-      results: any[];
+      results: unknown[];
       count: number;
       error?: undefined;
     }
@@ -51,7 +51,7 @@ export type AddMemoryTool = Tool<
   },
   | {
       success: boolean;
-      memory: any;
+      memory: unknown;
       error?: undefined;
     }
   | {
