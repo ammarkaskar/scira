@@ -12,13 +12,13 @@ export function createMemoryTools(userId: string) {
 
   return {
     ...tools,
-    addMemory: tool({
+    add_memory: tool({
       description: 'Save a piece of information to the user’s memory.',
       inputSchema: z.object({ memory: z.string().min(1) }),
       execute: async ({ memory }) => {
         try {
           const result = await client.add({ content: memory, containerTags: [userId] });
-          return { success: true, memory: result };
+          return { success: true, memory: { ...result, content: memory } };
         } catch (error) {
           return { success: false, error: error instanceof Error ? error.message : String(error) };
         }
@@ -51,7 +51,12 @@ export type AddMemoryTool = Tool<
   },
   | {
       success: boolean;
-      memory: unknown;
+      memory: {
+        title?: string;
+        summary?: string;
+        content?: string;
+        type?: string;
+      };
       error?: undefined;
     }
   | {
