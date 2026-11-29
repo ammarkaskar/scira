@@ -1,11 +1,30 @@
 import { supermemoryTools } from '@supermemory/tools/ai-sdk';
-import { Tool } from 'ai';
+import { tool, type Tool } from 'ai';
+import { Supermemory } from 'supermemory';
+import { z } from 'zod';
 import { serverEnv } from '@/env/server';
 
 export function createMemoryTools(userId: string) {
-  return supermemoryTools(serverEnv.SUPERMEMORY_API_KEY, {
+  const tools = supermemoryTools(serverEnv.SUPERMEMORY_API_KEY, {
     containerTags: [userId],
   });
+  const client = new Supermemory({ apiKey: serverEnv.SUPERMEMORY_API_KEY });
+
+  return {
+    ...tools,
+    addMemory: tool({
+      description: 'Save a piece of information to the user’s memory.',
+      inputSchema: z.object({ memory: z.string().min(1) }),
+      execute: async ({ memory }) => {
+        try {
+          const result = await client.add({ content: memory, containerTags: [userId] });
+          return { success: true, memory: result };
+        } catch (error) {
+          return { success: false, error: error instanceof Error ? error.message : String(error) };
+        }
+      },
+    }),
+  };
 }
 
 export type SearchMemoryTool = Tool<
